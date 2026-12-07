@@ -28,6 +28,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
   String searchQuery = ''; //検索クエリを保持する変数
   @override
   Widget build(BuildContext context) {
+    final filteredHistories = histories.where((history) {
+      final query = searchQuery.trim().toLowerCase();
+
+      final title = history['title']!.toLowerCase();
+      final content = history['content']!.toLowerCase();
+
+      return title.contains(query) || content.contains(query);
+    }).toList(); //検索
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -79,8 +88,76 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 const SizedBox(height: 24),
 
                 Text(
-                  '${histories.length}件の履歴',
+                  '${filteredHistories.length}件の履歴',
                   style: const TextStyle(color: Colors.grey, fontSize: 14),
+                ),
+                const SizedBox(height: 16),
+
+                ListView.builder(
+                  //リストのWidgetの生成
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(), //リスト自体のユーザーによるスクロールの無効化
+                  itemCount: filteredHistories.length,
+
+                  itemBuilder: (context, index) {
+                    final history = filteredHistories[index];
+
+                    return Card(
+                      //1件分の履歴カードを返す
+                      color: Colors.white,
+                      margin: const EdgeInsets.only(bottom: 16),
+
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.qr_code_2,
+                              size: 64,
+                              color: Colors.black,
+                            ),
+
+                            const SizedBox(width: 24),
+
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+
+                                children: [
+                                  Text(
+                                    history['title']!,
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+
+                                  const SizedBox(height: 8),
+
+                                  Text(
+                                    history['content']!,
+                                    overflow: TextOverflow
+                                        .ellipsis, //URLが収まらない場合は省略表示にする
+                                  ),
+
+                                  const SizedBox(height: 8),
+
+                                  Text(
+                                    history['createdAt']!,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
