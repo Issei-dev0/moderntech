@@ -165,7 +165,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             const SizedBox(width: 12),
 
                             IconButton(
-                              onPressed: () {},
+                              onPressed: () {
+                                showDeleteDialog(history);
+                              },
                               icon: const Icon(Icons.delete_outline),
                               color: Colors.red,
                               tooltip: '削除',
@@ -181,6 +183,46 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
         ),
       ),
+    );
+  } //build
+
+  void showDeleteDialog(Map<String, String> history) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text("履歴の削除"),
+
+          content: Text(
+            '「${history['title']}」を削除しますか？\n'
+            '削除した履歴は復元できません',
+          ),
+
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('キャンセル'),
+            ),
+
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () {
+                setState(() {
+                  histories.remove(history);
+                });
+
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('削除'),
+            ),
+          ],
+        );
+      },
     );
   }
 }
