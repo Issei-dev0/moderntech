@@ -8,7 +8,16 @@ class CreateScreen extends StatefulWidget {
 }
 
 class _CreateScreenState extends State<CreateScreen> {
+  String inputType = 'URL';
+
+  final TextEditingController controller = //入力欄の内容を管理するクラス
+      TextEditingController(); //コントローラーのインスタンス
   @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  } //画面のstateが破棄されたらコントローラーが使用していたリソースの開放
+
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -87,7 +96,54 @@ class _CreateScreenState extends State<CreateScreen> {
                         child: Container(
                           height: 400,
                           padding: const EdgeInsets.all(24),
-                          child: const Text('入力内容'),
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.stretch, //子Widgetを横幅いっぱいに広げる
+                            children: [
+                              const Text(
+                                '入力内容',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+
+                              const SizedBox(height: 20),
+
+                              SegmentedButton<String>(
+                                segments: const [
+                                  ButtonSegment(
+                                    value: 'URL',
+                                    label: Text('URL'),
+                                  ),
+                                  ButtonSegment(
+                                    value: 'Text',
+                                    label: Text('テキスト'),
+                                  ),
+                                ],
+                                selected: {inputType},
+                                onSelectionChanged: (value) {
+                                  setState(() {
+                                    //状態を更新するためにsetStateを呼び出す
+                                    inputType = value.first;
+                                  });
+                                },
+                              ),
+
+                              const SizedBox(height: 20),
+
+                              TextField(
+                                controller: controller,
+                                maxLines: 5,
+                                decoration: InputDecoration(
+                                  border: const OutlineInputBorder(),
+                                  hintText: inputType == 'URL'
+                                      ? 'https://example.com'
+                                      : 'テキストを入力してください',
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
