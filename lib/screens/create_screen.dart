@@ -61,7 +61,56 @@ class _CreateScreenState extends State<CreateScreen> {
           const SizedBox(width: 24),
         ],
       ),
-      body: const Center(child: Text('QRコード作成画面')),
+      body: Center(
+        child: SingleChildScrollView(
+          //スクロールを可能にする
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1100),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'QRコード作成',
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 24),
+                //ここにQRコード作成用のフォームを追加する
+
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      //利用可能な余白を埋める
+                      child: Card(
+                        color: Colors.white,
+                        child: Container(
+                          height: 400,
+                          padding: const EdgeInsets.all(24),
+                          child: const Text('入力内容'),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(width: 24), //カード間の余白
+
+                    Expanded(
+                      child: Card(
+                        color: Colors.white,
+                        child: Container(
+                          height: 400,
+                          padding: const EdgeInsets.all(24),
+                          child: const Text('QRコードプレビュー'),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
