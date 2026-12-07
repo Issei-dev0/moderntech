@@ -4,6 +4,44 @@ class SettingScreen extends StatelessWidget {
   //保持する可変の状態がないからstateless
   const SettingScreen({super.key});
 
+  void showDeleteAllDialog(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('すべての履歴を削除'),
+
+          content: const Text(
+            '保存されているすべての情報を削除しますか？\n'
+            'この操作は取り消せません。',
+          ),
+
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('キャンセル'),
+            ),
+
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () {
+                //SQLiteの全履歴削除処理
+
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('すべて削除'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -69,7 +107,9 @@ class SettingScreen extends StatelessWidget {
 
                           subtitle: const Text('保存されたすべての履歴を削除します。'),
                           trailing: const Icon(Icons.chevron_right),
-                          onTap: () {},
+                          onTap: () {
+                            showDeleteAllDialog(context);
+                          },
                         ),
                       ],
                     ),
@@ -94,5 +134,5 @@ class SettingScreen extends StatelessWidget {
         ),
       ),
     );
-  }
+  } //build
 }
