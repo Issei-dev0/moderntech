@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'history_screen.dart';
 
+import 'setting_screen.dart';
+
 class CreateScreen extends StatefulWidget {
   const CreateScreen({super.key});
 
@@ -70,7 +72,12 @@ class _CreateScreenState extends State<CreateScreen> {
           const SizedBox(width: 16), //ボタン間の余白
 
           TextButton.icon(
-            onPressed: () {},
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SettingScreen()),
+              );
+            },
             icon: const Icon(Icons.settings),
             label: const Text('設定'),
           ),
