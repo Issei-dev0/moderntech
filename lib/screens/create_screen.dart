@@ -94,7 +94,7 @@ class _CreateScreenState extends State<CreateScreen> {
                       child: Card(
                         color: Colors.white,
                         child: Container(
-                          height: 400,
+                          height: 520,
                           padding: const EdgeInsets.all(24),
                           child: Column(
                             crossAxisAlignment:
@@ -161,9 +161,9 @@ class _CreateScreenState extends State<CreateScreen> {
                       child: Card(
                         color: Colors.white,
                         child: Container(
-                          height: 400,
+                          height: 520,
                           padding: const EdgeInsets.all(24),
-                          child: const Column(
+                          child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
@@ -196,6 +196,30 @@ class _CreateScreenState extends State<CreateScreen> {
                                   fontSize: 14,
                                   color: Colors.grey,
                                 ),
+                              ),
+
+                              const SizedBox(height: 24),
+
+                              FilledButton.icon(
+                                onPressed: () {},
+                                icon: const Icon(Icons.download),
+                                label: const Text('PNGダウンロード'),
+                              ),
+
+                              const SizedBox(height: 12),
+
+                              OutlinedButton.icon(
+                                onPressed: () {},
+                                icon: const Icon(Icons.save_outlined),
+                                label: const Text('履歴に保存'),
+                              ),
+
+                              const SizedBox(height: 12),
+
+                              OutlinedButton.icon(
+                                onPressed: () {},
+                                icon: const Icon(Icons.share_outlined),
+                                label: const Text('共有'),
                               ),
                             ],
                           ),
