@@ -156,7 +156,42 @@ class _CreateScreenState extends State<CreateScreen> {
                         child: Container(
                           height: 400,
                           padding: const EdgeInsets.all(24),
-                          child: const Text('QRコードプレビュー'),
+                          child: const Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                'プレビュー',
+                                textAlign: TextAlign.center, //テキストの位置を中央にする
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+
+                              SizedBox(height: 24),
+
+                              Expanded(
+                                child: Center(
+                                  child: Icon(
+                                    Icons.qr_code_2,
+                                    size: 220,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              ),
+
+                              SizedBox(height: 12),
+
+                              Text(
+                                '1024 x 1024 px',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
