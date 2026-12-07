@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'history_screen.dart';
+
 class CreateScreen extends StatefulWidget {
   const CreateScreen({super.key});
 
@@ -54,7 +56,13 @@ class _CreateScreenState extends State<CreateScreen> {
           const SizedBox(width: 16), //ボタン間の余白
 
           TextButton.icon(
-            onPressed: () {},
+            onPressed: () {
+              Navigator.push(
+                //画面遷移のための関数
+                context,
+                MaterialPageRoute(builder: (context) => const HistoryScreen()),
+              ); //履歴画面に遷移する
+            },
             icon: const Icon(Icons.history),
             label: const Text('履歴'),
           ),
