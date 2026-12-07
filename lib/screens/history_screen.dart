@@ -153,6 +153,23 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 ],
                               ),
                             ),
+
+                            const SizedBox(width: 24),
+
+                            OutlinedButton.icon(
+                              onPressed: () {},
+                              icon: const Icon(Icons.edit_outlined),
+                              label: const Text('再編集'),
+                            ),
+
+                            const SizedBox(width: 12),
+
+                            IconButton(
+                              onPressed: () {},
+                              icon: const Icon(Icons.delete_outline),
+                              color: Colors.red,
+                              tooltip: '削除',
+                            ),
                           ],
                         ),
                       ),
