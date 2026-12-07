@@ -142,6 +142,13 @@ class _CreateScreenState extends State<CreateScreen> {
                                       : 'テキストを入力してください',
                                 ),
                               ),
+                              const SizedBox(height: 20),
+
+                              OutlinedButton.icon(
+                                onPressed: showCustomizeDialog,
+                                icon: const Icon(Icons.palette_outlined),
+                                label: const Text('カスタマイズ'),
+                              ),
                             ],
                           ),
                         ),
@@ -201,6 +208,88 @@ class _CreateScreenState extends State<CreateScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  void showCustomizeDialog() {
+    showDialog<void>(
+      context: context, //ダイアログを表示するための関数
+      builder: (dialogContext) {
+        return AlertDialog(
+          //ダイアログの内容を定義するWidget
+          title: const Text('カスタマイズ'),
+
+          content: SizedBox(
+            width: 400,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('QRコードの色'),
+
+                const SizedBox(height: 12),
+
+                Row(
+                  children: [
+                    buildColorCircle(Colors.black),
+                    buildColorCircle(Colors.blue),
+                    buildColorCircle(Colors.red),
+                    buildColorCircle(Colors.green),
+                  ],
+                ),
+
+                const SizedBox(height: 24),
+
+                const Text('背景色'),
+
+                const SizedBox(height: 12),
+
+                Row(
+                  children: [
+                    buildColorCircle(Colors.white),
+                    buildColorCircle(Colors.grey),
+                    buildColorCircle(Colors.lightBlue.shade100),
+                  ],
+                ),
+
+                const SizedBox(height: 24),
+
+                const Text('ロゴ画像'),
+
+                const SizedBox(height: 12),
+
+                OutlinedButton.icon(
+                  onPressed: () {},
+                  icon: const Icon(Icons.image_outlined),
+                  label: const Text('画像を選択'),
+                ),
+              ],
+            ),
+          ),
+
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext); //ダイアログを閉じる
+              },
+              child: const Text('適用'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget buildColorCircle(Color color) {
+    return Container(
+      width: 32,
+      height: 32,
+      margin: const EdgeInsets.only(right: 12),
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.grey),
       ),
     );
   }
