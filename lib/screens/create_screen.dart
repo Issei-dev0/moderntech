@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:qr_flutter/qr_flutter.dart';
 
+import 'dart:typed_data';
+
+import 'package:image_picker/image_picker.dart';
+
 class CreateScreen extends StatefulWidget {
   const CreateScreen({super.key});
 
@@ -17,6 +21,9 @@ class _CreateScreenState extends State<CreateScreen> {
 
   Color qrColor = Colors.black;
   Color backgroundColor = Colors.white;
+
+  Uint8List? logoImage;
+  final ImagePicker imagePicker = ImagePicker();
 
   @override
   void dispose() {
@@ -145,6 +152,7 @@ class _CreateScreenState extends State<CreateScreen> {
                                   qrColor,
                                   backgroundColor,
                                   220,
+                                  logoImage,
                                 ),
                               ),
                             ),
@@ -200,6 +208,7 @@ class _CreateScreenState extends State<CreateScreen> {
   void showCustomizeDialog() {
     Color tempQrColor = qrColor;
     Color tempBackgroundColor = backgroundColor;
+    Uint8List? tempLogoImage = logoImage;
 
     showDialog<void>(
       context: context,
@@ -279,10 +288,48 @@ class _CreateScreenState extends State<CreateScreen> {
                           const SizedBox(height: 12),
 
                           OutlinedButton.icon(
-                            onPressed: () {},
+                            onPressed: () async {
+                              //asyncは非同期処理を行う
+                              final XFile? image = await imagePicker.pickImage(
+                                source: ImageSource.gallery,
+                                maxWidth: 512,
+                                maxHeight: 512,
+                              );
+
+                              if (image == null) {
+                                return;
+                              }
+
+                              final bytes = await image.readAsBytes();
+
+                              if (!dialogContext.mounted) {
+                                return;
+                              }
+
+                              setDialogState(() {
+                                tempLogoImage = bytes;
+                              });
+                            },
                             icon: const Icon(Icons.image_outlined),
                             label: const Text('画像を選択'),
                           ),
+
+                          if (tempLogoImage != null)
+                            TextButton.icon(
+                              onPressed: () {
+                                setDialogState(() {
+                                  tempLogoImage = null;
+                                });
+                              },
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                color: Colors.red,
+                              ),
+                              label: const Text(
+                                'ロゴ画像を削除',
+                                style: TextStyle(color: Colors.red),
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -303,7 +350,12 @@ class _CreateScreenState extends State<CreateScreen> {
 
                         const SizedBox(height: 16),
 
-                        buildQrCode(tempQrColor, tempBackgroundColor, 200),
+                        buildQrCode(
+                          tempQrColor,
+                          tempBackgroundColor,
+                          200,
+                          tempLogoImage,
+                        ),
                       ],
                     ),
                   ],
@@ -323,6 +375,7 @@ class _CreateScreenState extends State<CreateScreen> {
                     setState(() {
                       qrColor = tempQrColor;
                       backgroundColor = tempBackgroundColor;
+                      logoImage = tempLogoImage;
                     });
 
                     Navigator.pop(dialogContext);
@@ -389,7 +442,12 @@ class _CreateScreenState extends State<CreateScreen> {
     );
   }
 
-  Widget buildQrCode(Color foreground, Color background, double size) {
+  Widget buildQrCode(
+    Color foreground,
+    Color background,
+    double size,
+    Uint8List? logo,
+  ) {
     if (validateInput() != null) {
       return Icon(Icons.qr_code_2, size: size, color: Colors.grey);
     }
@@ -401,11 +459,19 @@ class _CreateScreenState extends State<CreateScreen> {
       size: size,
       backgroundColor: background,
 
+      errorCorrectionLevel: QrErrorCorrectLevel.H, //誤り訂正レベル
+
       eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: foreground),
 
       dataModuleStyle: QrDataModuleStyle(
         dataModuleShape: QrDataModuleShape.square,
         color: foreground,
+      ),
+
+      embeddedImage: logo == null ? null : MemoryImage(logo),
+
+      embeddedImageStyle: QrEmbeddedImageStyle(
+        size: Size(size * 0.2, size * 0.2),
       ),
     );
   }
