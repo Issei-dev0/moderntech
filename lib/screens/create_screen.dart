@@ -4,6 +4,8 @@ import 'history_screen.dart';
 
 import 'setting_screen.dart';
 
+import 'package:qr_flutter/qr_flutter.dart';
+
 class CreateScreen extends StatefulWidget {
   const CreateScreen({super.key});
 
@@ -84,6 +86,11 @@ class _CreateScreenState extends State<CreateScreen> {
 
                             TextField(
                               controller: controller,
+
+                              onChanged: (value) {
+                                setState(() {});
+                              }, //入力に対するリアルタイム生成
+
                               maxLines: 5,
                               decoration: InputDecoration(
                                 border: const OutlineInputBorder(),
@@ -129,11 +136,19 @@ class _CreateScreenState extends State<CreateScreen> {
 
                             Expanded(
                               child: Center(
-                                child: Icon(
-                                  Icons.qr_code_2,
-                                  size: 220,
-                                  color: Colors.black,
-                                ),
+                                child: controller.text.isEmpty
+                                    ? const Icon(
+                                        Icons.qr_code_2,
+                                        size: 220,
+                                        color: Colors.grey,
+                                      )
+                                    : QrImageView(
+                                        data: controller
+                                            .text, //QRコードに変換するのはテキストだということ
+                                        version: QrVersions.auto,
+                                        size: 220,
+                                        backgroundColor: Colors.white,
+                                      ),
                               ),
                             ),
 
