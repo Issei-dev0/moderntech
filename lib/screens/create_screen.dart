@@ -23,228 +23,162 @@ class _CreateScreenState extends State<CreateScreen> {
   } //画面のstateが破棄されたらコントローラーが使用していたリソースの開放
 
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        //ヘッダー用のWidget
-        backgroundColor: Colors.white,
-
-        title: const Row(
-          //子widgetを横並べ。const定数。
-          children: [
-            Icon(Icons.qr_code, color: Colors.black, size: 32),
-            SizedBox(width: 12),
-            Text(
-              'QR Maker',
-              style: TextStyle(
-                color: Colors.black,
-                fontWeight: FontWeight.bold,
+    return Center(
+      child: SingleChildScrollView(
+        //スクロールを可能にする
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1100),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'QRコード作成',
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
               ),
-            ),
-          ],
-        ),
+              const SizedBox(height: 24),
+              //ここにQRコード作成用のフォームを追加する
 
-        actions: [
-          //appBarの右側に表示するWidgetのリスト
-          TextButton.icon(
-            onPressed: () {},
-            icon: const Icon(Icons.add_circle_outline),
-            label: const Text('新規作成'),
-            style: TextButton.styleFrom(
-              foregroundColor: Colors.blue,
-              backgroundColor: Colors.white,
-            ),
-          ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    //利用可能な余白を埋める
+                    child: Card(
+                      color: Colors.white,
+                      child: Container(
+                        height: 520,
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          crossAxisAlignment:
+                              CrossAxisAlignment.stretch, //子Widgetを横幅いっぱいに広げる
+                          children: [
+                            const Text(
+                              '入力内容',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
 
-          const SizedBox(width: 16), //ボタン間の余白
+                            const SizedBox(height: 20),
 
-          TextButton.icon(
-            onPressed: () {
-              Navigator.push(
-                //画面遷移のための関数
-                context,
-                MaterialPageRoute(builder: (context) => const HistoryScreen()),
-              ); //履歴画面に遷移する
-            },
-            icon: const Icon(Icons.history),
-            label: const Text('履歴'),
-          ),
-
-          const SizedBox(width: 16), //ボタン間の余白
-
-          TextButton.icon(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SettingScreen()),
-              );
-            },
-            icon: const Icon(Icons.settings),
-            label: const Text('設定'),
-          ),
-
-          const SizedBox(width: 24),
-        ],
-      ),
-      body: Center(
-        child: SingleChildScrollView(
-          //スクロールを可能にする
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1100),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'QRコード作成',
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 24),
-                //ここにQRコード作成用のフォームを追加する
-
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      //利用可能な余白を埋める
-                      child: Card(
-                        color: Colors.white,
-                        child: Container(
-                          height: 520,
-                          padding: const EdgeInsets.all(24),
-                          child: Column(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.stretch, //子Widgetを横幅いっぱいに広げる
-                            children: [
-                              const Text(
-                                '入力内容',
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
+                            SegmentedButton<String>(
+                              segments: const [
+                                ButtonSegment(value: 'URL', label: Text('URL')),
+                                ButtonSegment(
+                                  value: 'Text',
+                                  label: Text('テキスト'),
                                 ),
+                              ],
+                              selected: {inputType},
+                              onSelectionChanged: (value) {
+                                setState(() {
+                                  //状態を更新するためにsetStateを呼び出す
+                                  inputType = value.first;
+                                });
+                              },
+                            ),
+
+                            const SizedBox(height: 20),
+
+                            TextField(
+                              controller: controller,
+                              maxLines: 5,
+                              decoration: InputDecoration(
+                                border: const OutlineInputBorder(),
+                                hintText: inputType == 'URL'
+                                    ? 'https://example.com'
+                                    : 'テキストを入力してください',
                               ),
+                            ),
+                            const SizedBox(height: 20),
 
-                              const SizedBox(height: 20),
-
-                              SegmentedButton<String>(
-                                segments: const [
-                                  ButtonSegment(
-                                    value: 'URL',
-                                    label: Text('URL'),
-                                  ),
-                                  ButtonSegment(
-                                    value: 'Text',
-                                    label: Text('テキスト'),
-                                  ),
-                                ],
-                                selected: {inputType},
-                                onSelectionChanged: (value) {
-                                  setState(() {
-                                    //状態を更新するためにsetStateを呼び出す
-                                    inputType = value.first;
-                                  });
-                                },
-                              ),
-
-                              const SizedBox(height: 20),
-
-                              TextField(
-                                controller: controller,
-                                maxLines: 5,
-                                decoration: InputDecoration(
-                                  border: const OutlineInputBorder(),
-                                  hintText: inputType == 'URL'
-                                      ? 'https://example.com'
-                                      : 'テキストを入力してください',
-                                ),
-                              ),
-                              const SizedBox(height: 20),
-
-                              OutlinedButton.icon(
-                                onPressed: showCustomizeDialog,
-                                icon: const Icon(Icons.palette_outlined),
-                                label: const Text('カスタマイズ'),
-                              ),
-                            ],
-                          ),
+                            OutlinedButton.icon(
+                              onPressed: showCustomizeDialog,
+                              icon: const Icon(Icons.palette_outlined),
+                              label: const Text('カスタマイズ'),
+                            ),
+                          ],
                         ),
                       ),
                     ),
+                  ),
 
-                    const SizedBox(width: 24), //カード間の余白
+                  const SizedBox(width: 24), //カード間の余白
 
-                    Expanded(
-                      child: Card(
-                        color: Colors.white,
-                        child: Container(
-                          height: 520,
-                          padding: const EdgeInsets.all(24),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                'プレビュー',
-                                textAlign: TextAlign.center, //テキストの位置を中央にする
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: Card(
+                      color: Colors.white,
+                      child: Container(
+                        height: 520,
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              'プレビュー',
+                              textAlign: TextAlign.center, //テキストの位置を中央にする
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+
+                            SizedBox(height: 24),
+
+                            Expanded(
+                              child: Center(
+                                child: Icon(
+                                  Icons.qr_code_2,
+                                  size: 220,
+                                  color: Colors.black,
                                 ),
                               ),
+                            ),
 
-                              SizedBox(height: 24),
+                            SizedBox(height: 12),
 
-                              Expanded(
-                                child: Center(
-                                  child: Icon(
-                                    Icons.qr_code_2,
-                                    size: 220,
-                                    color: Colors.black,
-                                  ),
-                                ),
+                            Text(
+                              '1024 x 1024 px',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey,
                               ),
+                            ),
 
-                              SizedBox(height: 12),
+                            const SizedBox(height: 24),
 
-                              Text(
-                                '1024 x 1024 px',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.grey,
-                                ),
-                              ),
+                            FilledButton.icon(
+                              onPressed: () {},
+                              icon: const Icon(Icons.download),
+                              label: const Text('PNGダウンロード'),
+                            ),
 
-                              const SizedBox(height: 24),
+                            const SizedBox(height: 12),
 
-                              FilledButton.icon(
-                                onPressed: () {},
-                                icon: const Icon(Icons.download),
-                                label: const Text('PNGダウンロード'),
-                              ),
+                            OutlinedButton.icon(
+                              onPressed: () {},
+                              icon: const Icon(Icons.save_outlined),
+                              label: const Text('履歴に保存'),
+                            ),
 
-                              const SizedBox(height: 12),
+                            const SizedBox(height: 12),
 
-                              OutlinedButton.icon(
-                                onPressed: () {},
-                                icon: const Icon(Icons.save_outlined),
-                                label: const Text('履歴に保存'),
-                              ),
-
-                              const SizedBox(height: 12),
-
-                              OutlinedButton.icon(
-                                onPressed: () {},
-                                icon: const Icon(Icons.share_outlined),
-                                label: const Text('共有'),
-                              ),
-                            ],
-                          ),
+                            OutlinedButton.icon(
+                              onPressed: () {},
+                              icon: const Icon(Icons.share_outlined),
+                              label: const Text('共有'),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
