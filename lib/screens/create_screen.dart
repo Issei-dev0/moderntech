@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'history_screen.dart';
-
-import 'setting_screen.dart';
-
 import 'package:qr_flutter/qr_flutter.dart';
 
 class CreateScreen extends StatefulWidget {
@@ -18,6 +14,10 @@ class _CreateScreenState extends State<CreateScreen> {
 
   final TextEditingController controller = //入力欄の内容を管理するクラス
       TextEditingController(); //コントローラーのインスタンス
+
+  Color qrColor = Colors.black;
+  Color backgroundColor = Colors.white;
+
   @override
   void dispose() {
     controller.dispose();
@@ -141,19 +141,11 @@ class _CreateScreenState extends State<CreateScreen> {
 
                             Expanded(
                               child: Center(
-                                child: errorMessage != null
-                                    ? const Icon(
-                                        Icons.qr_code_2,
-                                        size: 220,
-                                        color: Colors.grey,
-                                      )
-                                    : QrImageView(
-                                        data: controller
-                                            .text, //QRコードに変換するのはテキストだということ
-                                        version: QrVersions.auto,
-                                        size: 220,
-                                        backgroundColor: Colors.white,
-                                      ),
+                                child: buildQrCode(
+                                  qrColor,
+                                  backgroundColor,
+                                  220,
+                                ),
                               ),
                             ),
 
@@ -206,84 +198,142 @@ class _CreateScreenState extends State<CreateScreen> {
   }
 
   void showCustomizeDialog() {
+    Color tempQrColor = qrColor;
+    Color tempBackgroundColor = backgroundColor;
+
     showDialog<void>(
-      context: context, //ダイアログを表示するための関数
+      context: context,
       builder: (dialogContext) {
-        return AlertDialog(
-          //ダイアログの内容を定義するWidget
-          title: const Text('カスタマイズ'),
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('カスタマイズ'),
 
-          content: SizedBox(
-            width: 400,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('QRコードの色'),
-
-                const SizedBox(height: 12),
-
-                Row(
+              content: SizedBox(
+                width: 600,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    buildColorCircle(Colors.black),
-                    buildColorCircle(Colors.blue),
-                    buildColorCircle(Colors.red),
-                    buildColorCircle(Colors.green),
+                    // 左側：カスタマイズ
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('QRコードの色'),
+                          const SizedBox(height: 12),
+
+                          Wrap(
+                            runSpacing: 12,
+                            children: [
+                              for (final color in [
+                                Colors.black,
+                                Colors.white,
+                                Colors.blueAccent,
+                                Colors.redAccent,
+                                Colors.lightGreen,
+                                Colors.brown,
+                                Colors.purpleAccent,
+                                Colors.amber,
+                              ])
+                                buildColorCircle(color, tempQrColor, () {
+                                  setDialogState(() {
+                                    tempQrColor = color;
+                                  });
+                                }),
+                            ],
+                          ),
+
+                          const SizedBox(height: 24),
+                          const Text('背景色'),
+                          const SizedBox(height: 12),
+
+                          Wrap(
+                            runSpacing: 12,
+                            children: [
+                              for (final color in [
+                                Colors.black,
+                                Colors.white,
+                                Colors.grey,
+                                Colors.lightBlue.shade100,
+                                Colors.redAccent.shade100,
+                                Colors.lightGreen.shade100,
+                                Colors.brown.shade100,
+                                Colors.purpleAccent.shade100,
+                                Colors.amber.shade100,
+                              ])
+                                buildColorCircle(
+                                  color,
+                                  tempBackgroundColor,
+                                  () {
+                                    setDialogState(() {
+                                      tempBackgroundColor = color;
+                                    });
+                                  },
+                                ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 24),
+                          const Text('ロゴ画像'),
+                          const SizedBox(height: 12),
+
+                          OutlinedButton.icon(
+                            onPressed: () {},
+                            icon: const Icon(Icons.image_outlined),
+                            label: const Text('画像を選択'),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(width: 24),
+
+                    // 右側：リアルタイムプレビュー
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'プレビュー',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        buildQrCode(tempQrColor, tempBackgroundColor, 200),
+                      ],
+                    ),
                   ],
                 ),
+              ),
 
-                const SizedBox(height: 24),
-
-                const Text('背景色'),
-
-                const SizedBox(height: 12),
-
-                Row(
-                  children: [
-                    buildColorCircle(Colors.white),
-                    buildColorCircle(Colors.grey),
-                    buildColorCircle(Colors.lightBlue.shade100),
-                  ],
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                  },
+                  child: const Text('キャンセル'),
                 ),
 
-                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed: () {
+                    setState(() {
+                      qrColor = tempQrColor;
+                      backgroundColor = tempBackgroundColor;
+                    });
 
-                const Text('ロゴ画像'),
-
-                const SizedBox(height: 12),
-
-                OutlinedButton.icon(
-                  onPressed: () {},
-                  icon: const Icon(Icons.image_outlined),
-                  label: const Text('画像を選択'),
+                    Navigator.pop(dialogContext);
+                  },
+                  child: const Text('適用'),
                 ),
               ],
-            ),
-          ),
-
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext); //ダイアログを閉じる
-              },
-              child: const Text('適用'),
-            ),
-          ],
+            );
+          },
         );
       },
-    );
-  }
-
-  Widget buildColorCircle(Color color) {
-    return Container(
-      width: 32,
-      height: 32,
-      margin: const EdgeInsets.only(right: 12),
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.grey),
-      ),
     );
   }
 
@@ -308,4 +358,55 @@ class _CreateScreenState extends State<CreateScreen> {
 
     return null;
   } //バリデーション
+
+  Widget buildColorCircle(
+    Color color,
+    Color selectedColor,
+    VoidCallback onTap,
+  ) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 32,
+        height: 32,
+        margin: const EdgeInsets.only(right: 12),
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.grey),
+        ),
+
+        child: color == selectedColor
+            ? Icon(
+                Icons.check,
+                size: 20,
+                color: color.computeLuminance() > 0.5
+                    ? Colors.black
+                    : Colors.white,
+              )
+            : null,
+      ),
+    );
+  }
+
+  Widget buildQrCode(Color foreground, Color background, double size) {
+    if (validateInput() != null) {
+      return Icon(Icons.qr_code_2, size: size, color: Colors.grey);
+    }
+
+    return QrImageView(
+      data: inputType == 'URL' ? controller.text.trim() : controller.text,
+
+      version: QrVersions.auto,
+      size: size,
+      backgroundColor: background,
+
+      eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: foreground),
+
+      dataModuleStyle: QrDataModuleStyle(
+        dataModuleShape: QrDataModuleShape.square,
+        color: foreground,
+      ),
+    );
+  }
 }
