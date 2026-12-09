@@ -25,6 +25,7 @@ class _CreateScreenState extends State<CreateScreen> {
   } //画面のstateが破棄されたらコントローラーが使用していたリソースの開放
 
   Widget build(BuildContext context) {
+    final errorMessage = validateInput();
     return Center(
       child: SingleChildScrollView(
         //スクロールを可能にする
@@ -97,6 +98,10 @@ class _CreateScreenState extends State<CreateScreen> {
                                 hintText: inputType == 'URL'
                                     ? 'https://example.com'
                                     : 'テキストを入力してください',
+
+                                errorText: controller.text.isEmpty
+                                    ? null
+                                    : errorMessage,
                               ),
                             ),
                             const SizedBox(height: 20),
@@ -136,7 +141,7 @@ class _CreateScreenState extends State<CreateScreen> {
 
                             Expanded(
                               child: Center(
-                                child: controller.text.isEmpty
+                                child: errorMessage != null
                                     ? const Icon(
                                         Icons.qr_code_2,
                                         size: 220,
@@ -281,4 +286,26 @@ class _CreateScreenState extends State<CreateScreen> {
       ),
     );
   }
+
+  String? validateInput() {
+    //Stringの後の?はnullを返すため
+    final text = controller.text.trim(); //前後の空白を取り除く
+
+    if (text.isEmpty) {
+      return '内容を入力してください';
+    }
+
+    if (inputType == 'URL') {
+      final uri = Uri.tryParse(text);
+
+      if (uri == null ||
+          (uri.scheme != 'https' && uri.scheme != 'http') ||
+          uri.host.isEmpty ||
+          RegExp(r'\s').hasMatch(text)) {
+        return '正しいURLを入力してください';
+      }
+    }
+
+    return null;
+  } //バリデーション
 }
