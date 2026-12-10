@@ -6,6 +6,11 @@ import 'dart:typed_data';
 
 import 'package:image_picker/image_picker.dart';
 
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:file_saver/file_saver.dart';
+
 class CreateScreen extends StatefulWidget {
   const CreateScreen({super.key});
 
@@ -24,6 +29,7 @@ class _CreateScreenState extends State<CreateScreen> {
 
   Uint8List? logoImage;
   final ImagePicker imagePicker = ImagePicker();
+  final GlobalKey qrKey = GlobalKey();
 
   @override
   void dispose() {
@@ -148,11 +154,14 @@ class _CreateScreenState extends State<CreateScreen> {
 
                             Expanded(
                               child: Center(
-                                child: buildQrCode(
-                                  qrColor,
-                                  backgroundColor,
-                                  220,
-                                  logoImage,
+                                child: RepaintBoundary(
+                                  key: qrKey,
+                                  child: buildQrCode(
+                                    qrColor,
+                                    backgroundColor,
+                                    220,
+                                    logoImage,
+                                  ),
                                 ),
                               ),
                             ),
@@ -171,7 +180,9 @@ class _CreateScreenState extends State<CreateScreen> {
                             const SizedBox(height: 24),
 
                             FilledButton.icon(
-                              onPressed: () {},
+                              onPressed: errorMessage == null
+                                  ? downloadQrCode
+                                  : null,
                               icon: const Icon(Icons.download),
                               label: const Text('PNGダウンロード'),
                             ),
@@ -474,5 +485,52 @@ class _CreateScreenState extends State<CreateScreen> {
         size: Size(size * 0.2, size * 0.2),
       ),
     );
+  }
+
+  Future<void> downloadQrCode() async {
+    if (validateInput() != null) {
+      return;
+    }
+
+    try {
+      final boundary =
+          qrKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+
+      final pixelRatio = 1024 / boundary.size.width; //1024ピクセルに拡大
+
+      final ui.Image image = await boundary.toImage(pixelRatio: pixelRatio);
+
+      final byteData = await image.toByteData(
+        format: ui.ImageByteFormat.png,
+      ); //データ変換
+
+      image.dispose();
+
+      if (byteData == null) {
+        return;
+      }
+
+      final pngBytes = byteData.buffer.asUint8List(
+        byteData.offsetInBytes,
+        byteData.lengthInBytes,
+      );
+
+      await FileSaver.instance.saveFile(
+        name: 'qr_code',
+        bytes: pngBytes,
+        fileExtension: 'png',
+        mimeType: MimeType.png,
+      ); //保存
+    } catch (e, stackTrace) {
+      debugPrint('PNG保存エラー: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (!mounted) {
+        return;
+      }
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('画像の挿入に失敗しました')));
+    }
   }
 }
