@@ -11,6 +11,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:file_saver/file_saver.dart';
 
+import '../widgets/decorated_qr_code.dart';
+
 class CreateScreen extends StatefulWidget {
   const CreateScreen({super.key});
 
@@ -463,27 +465,13 @@ class _CreateScreenState extends State<CreateScreen> {
       return Icon(Icons.qr_code_2, size: size, color: Colors.grey);
     }
 
-    return QrImageView(
+    return DecoratedQrCode(
       data: inputType == 'URL' ? controller.text.trim() : controller.text,
 
-      version: QrVersions.auto,
+      foreground: foreground,
+      background: background,
       size: size,
-      backgroundColor: background,
-
-      errorCorrectionLevel: QrErrorCorrectLevel.H, //誤り訂正レベル
-
-      eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: foreground),
-
-      dataModuleStyle: QrDataModuleStyle(
-        dataModuleShape: QrDataModuleShape.square,
-        color: foreground,
-      ),
-
-      embeddedImage: logo == null ? null : MemoryImage(logo),
-
-      embeddedImageStyle: QrEmbeddedImageStyle(
-        size: Size(size * 0.2, size * 0.2),
-      ),
+      logo: logo,
     );
   }
 
