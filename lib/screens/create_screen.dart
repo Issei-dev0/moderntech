@@ -385,10 +385,6 @@ class _CreateScreenState extends State<CreateScreen> {
                                   child: Text('角丸'),
                                 ),
                                 DropdownMenuItem(
-                                  value: QrFrameStyle.label,
-                                  child: Text('ラベル付き'),
-                                ),
-                                DropdownMenuItem(
                                   value: QrFrameStyle.bubble,
                                   child: Text('吹き出し'),
                                 ),
@@ -478,31 +474,34 @@ class _CreateScreenState extends State<CreateScreen> {
 
                     const SizedBox(width: 24),
 
-                    // 右側：リアルタイムプレビュー
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          'プレビュー',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                    SizedBox(
+                      width: 250,
+                      // 右側：リアルタイムプレビュー
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'プレビュー',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
 
-                        const SizedBox(height: 16),
+                          const SizedBox(height: 16),
 
-                        buildQrCode(
-                          tempQrColor,
-                          tempBackgroundColor,
-                          200,
-                          tempLogoImage,
-                          tempFrameStyle,
-                          tempFrameColor,
-                          labelText,
-                          textPosition,
-                        ),
-                      ],
+                          buildQrCode(
+                            tempQrColor,
+                            tempBackgroundColor,
+                            200,
+                            tempLogoImage,
+                            tempFrameStyle,
+                            tempFrameColor,
+                            tempLabelText,
+                            tempTextPosition,
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -601,7 +600,7 @@ class _CreateScreenState extends State<CreateScreen> {
     Uint8List? logo,
     QrFrameStyle frame,
     Color frameColor,
-    String labelTxt,
+    String labelText,
     QrTextPosition textPosition,
   ) {
     if (validateInput() != null) {

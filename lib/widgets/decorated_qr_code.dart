@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-enum QrFrameStyle { none, simple, rounded, label, bubble }
+enum QrFrameStyle { none, simple, rounded, bubble }
 
 enum QrTextPosition { top, bottom }
 
@@ -59,8 +59,46 @@ class DecoratedQrCode extends StatelessWidget {
     );
   }
 
-  Widget buildFramedQrCode() {
+  Widget buildQrContent() {
     final qr = buildQrImage();
+
+    if (labelText.trim().isEmpty) {
+      return qr;
+    }
+
+    final label = SizedBox(
+      width: size,
+      child: Text(
+        labelText,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+          color: foreground,
+        ),
+      ),
+    );
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (textPosition == QrTextPosition.top) ...[
+          label,
+          const SizedBox(height: 12),
+        ],
+
+        qr,
+
+        if (textPosition == QrTextPosition.bottom) ...[
+          const SizedBox(height: 12),
+          label,
+        ],
+      ],
+    );
+  }
+
+  Widget buildFramedQrCode() {
+    final qr = buildQrContent();
 
     switch (frameStyle) {
       case QrFrameStyle.none:
@@ -87,32 +125,6 @@ class DecoratedQrCode extends StatelessWidget {
           child: qr,
         );
 
-      case QrFrameStyle.label:
-        return Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: frameColor,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              qr,
-              const SizedBox(height: 8),
-              Text(
-                'SCAN ME',
-                style: TextStyle(
-                  color: frameColor.computeLuminance() > 0.5
-                      ? Colors.black
-                      : Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        );
-
       case QrFrameStyle.bubble:
         return CustomPaint(
           painter: BubbleFramePainter(
@@ -129,44 +141,7 @@ class DecoratedQrCode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final framedQr = buildFramedQrCode();
-
-    if (labelText.trim().isEmpty) {
-      return framedQr;
-    }
-
-    final label = SizedBox(
-      width: size,
-      child: Text(
-        labelText,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-          color: foreground,
-        ),
-      ),
-    );
-
-    return Container(
-      color: background,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (textPosition == QrTextPosition.top) ...{
-            label,
-            const SizedBox(height: 12),
-          },
-
-          framedQr,
-
-          if (textPosition == QrTextPosition.bottom) ...[
-            const SizedBox(height: 12),
-            label,
-          ],
-        ],
-      ),
-    );
+    return buildFramedQrCode();
   }
 }
 
