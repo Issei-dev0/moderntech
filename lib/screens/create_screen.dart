@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:qr_flutter/qr_flutter.dart';
-
 import 'dart:typed_data';
 
 import 'package:image_picker/image_picker.dart';
@@ -26,12 +24,15 @@ class _CreateScreenState extends State<CreateScreen> {
   final TextEditingController controller = //入力欄の内容を管理するクラス
       TextEditingController(); //コントローラーのインスタンス
 
+  Color frameColor = Colors.black;
   Color qrColor = Colors.black;
   Color backgroundColor = Colors.white;
 
   Uint8List? logoImage;
   final ImagePicker imagePicker = ImagePicker();
   final GlobalKey qrKey = GlobalKey();
+
+  QrFrameStyle frameStyle = QrFrameStyle.none;
 
   @override
   void dispose() {
@@ -156,13 +157,18 @@ class _CreateScreenState extends State<CreateScreen> {
 
                             Expanded(
                               child: Center(
-                                child: RepaintBoundary(
-                                  key: qrKey,
-                                  child: buildQrCode(
-                                    qrColor,
-                                    backgroundColor,
-                                    220,
-                                    logoImage,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: RepaintBoundary(
+                                    key: qrKey,
+                                    child: buildQrCode(
+                                      qrColor,
+                                      backgroundColor,
+                                      220,
+                                      logoImage,
+                                      frameStyle,
+                                      frameColor,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -221,7 +227,10 @@ class _CreateScreenState extends State<CreateScreen> {
   void showCustomizeDialog() {
     Color tempQrColor = qrColor;
     Color tempBackgroundColor = backgroundColor;
+    Color tempFrameColor = frameColor;
     Uint8List? tempLogoImage = logoImage;
+
+    QrFrameStyle tempFrameStyle = frameStyle;
 
     showDialog<void>(
       context: context,
@@ -238,112 +247,183 @@ class _CreateScreenState extends State<CreateScreen> {
                   children: [
                     // 左側：カスタマイズ
                     Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('QRコードの色'),
-                          const SizedBox(height: 12),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('QRコードの色'),
+                            const SizedBox(height: 12),
 
-                          Wrap(
-                            runSpacing: 12,
-                            children: [
-                              for (final color in [
-                                Colors.black,
-                                Colors.white,
-                                Colors.blueAccent,
-                                Colors.redAccent,
-                                Colors.lightGreen,
-                                Colors.brown,
-                                Colors.purpleAccent,
-                                Colors.amber,
-                              ])
-                                buildColorCircle(color, tempQrColor, () {
-                                  setDialogState(() {
-                                    tempQrColor = color;
-                                  });
-                                }),
-                            ],
-                          ),
-
-                          const SizedBox(height: 24),
-                          const Text('背景色'),
-                          const SizedBox(height: 12),
-
-                          Wrap(
-                            runSpacing: 12,
-                            children: [
-                              for (final color in [
-                                Colors.black,
-                                Colors.white,
-                                Colors.grey,
-                                Colors.lightBlue.shade100,
-                                Colors.redAccent.shade100,
-                                Colors.lightGreen.shade100,
-                                Colors.brown.shade100,
-                                Colors.purpleAccent.shade100,
-                                Colors.amber.shade100,
-                              ])
-                                buildColorCircle(
-                                  color,
-                                  tempBackgroundColor,
-                                  () {
+                            Wrap(
+                              runSpacing: 12,
+                              children: [
+                                for (final color in [
+                                  Colors.black,
+                                  Colors.white,
+                                  Colors.blueAccent,
+                                  Colors.redAccent,
+                                  Colors.lightGreen,
+                                  Colors.brown,
+                                  Colors.purpleAccent,
+                                  Colors.amber,
+                                ])
+                                  buildColorCircle(color, tempQrColor, () {
                                     setDialogState(() {
-                                      tempBackgroundColor = color;
+                                      tempQrColor = color;
                                     });
-                                  },
-                                ),
-                            ],
-                          ),
+                                  }),
+                              ],
+                            ),
 
-                          const SizedBox(height: 24),
-                          const Text('ロゴ画像'),
-                          const SizedBox(height: 12),
+                            const SizedBox(height: 24),
+                            const Text('背景色'),
+                            const SizedBox(height: 12),
 
-                          OutlinedButton.icon(
-                            onPressed: () async {
-                              //asyncは非同期処理を行う
-                              final XFile? image = await imagePicker.pickImage(
-                                source: ImageSource.gallery,
-                                maxWidth: 512,
-                                maxHeight: 512,
-                              );
+                            Wrap(
+                              runSpacing: 12,
+                              children: [
+                                for (final color in [
+                                  Colors.black,
+                                  Colors.white,
+                                  Colors.grey,
+                                  Colors.lightBlue.shade100,
+                                  Colors.redAccent.shade100,
+                                  Colors.lightGreen.shade100,
+                                  Colors.brown.shade100,
+                                  Colors.purpleAccent.shade100,
+                                  Colors.amber.shade100,
+                                ])
+                                  buildColorCircle(
+                                    color,
+                                    tempBackgroundColor,
+                                    () {
+                                      setDialogState(() {
+                                        tempBackgroundColor = color;
+                                      });
+                                    },
+                                  ),
+                              ],
+                            ),
 
-                              if (image == null) {
-                                return;
-                              }
+                            const SizedBox(height: 24),
+                            const Text('ロゴ画像'),
+                            const SizedBox(height: 12),
 
-                              final bytes = await image.readAsBytes();
+                            OutlinedButton.icon(
+                              onPressed: () async {
+                                //asyncは非同期処理を行う
+                                final XFile? image = await imagePicker
+                                    .pickImage(
+                                      source: ImageSource.gallery,
+                                      maxWidth: 512,
+                                      maxHeight: 512,
+                                    );
 
-                              if (!dialogContext.mounted) {
-                                return;
-                              }
+                                if (image == null) {
+                                  return;
+                                }
 
-                              setDialogState(() {
-                                tempLogoImage = bytes;
-                              });
-                            },
-                            icon: const Icon(Icons.image_outlined),
-                            label: const Text('画像を選択'),
-                          ),
+                                final bytes = await image.readAsBytes();
 
-                          if (tempLogoImage != null)
-                            TextButton.icon(
-                              onPressed: () {
+                                if (!dialogContext.mounted) {
+                                  return;
+                                }
+
                                 setDialogState(() {
-                                  tempLogoImage = null;
+                                  tempLogoImage = bytes;
                                 });
                               },
-                              icon: const Icon(
-                                Icons.delete_outline,
-                                color: Colors.red,
-                              ),
-                              label: const Text(
-                                'ロゴ画像を削除',
-                                style: TextStyle(color: Colors.red),
-                              ),
+                              icon: const Icon(Icons.image_outlined),
+                              label: const Text('画像を選択'),
                             ),
-                        ],
+
+                            if (tempLogoImage != null)
+                              TextButton.icon(
+                                onPressed: () {
+                                  setDialogState(() {
+                                    tempLogoImage = null;
+                                  });
+                                },
+                                icon: const Icon(
+                                  Icons.delete_outline,
+                                  color: Colors.red,
+                                ),
+                                label: const Text(
+                                  'ロゴ画像を削除',
+                                  style: TextStyle(color: Colors.red),
+                                ),
+                              ),
+
+                            const SizedBox(height: 24),
+                            const Text('外枠のデザイン'),
+                            const SizedBox(height: 12),
+
+                            DropdownButton<QrFrameStyle>(
+                              value: tempFrameStyle,
+                              isExpanded: true,
+
+                              items: const [
+                                DropdownMenuItem(
+                                  value: QrFrameStyle.none,
+                                  child: Text('なし'),
+                                ),
+                                DropdownMenuItem(
+                                  value: QrFrameStyle.simple,
+                                  child: Text('シンプル'),
+                                ),
+                                DropdownMenuItem(
+                                  value: QrFrameStyle.rounded,
+                                  child: Text('角丸'),
+                                ),
+                                DropdownMenuItem(
+                                  value: QrFrameStyle.label,
+                                  child: Text('ラベル付き'),
+                                ),
+                                DropdownMenuItem(
+                                  value: QrFrameStyle.bubble,
+                                  child: Text('吹き出し'),
+                                ),
+                              ],
+
+                              onChanged: (value) {
+                                if (value != null) {
+                                  setDialogState(() {
+                                    tempFrameStyle = value;
+                                  });
+                                }
+                              },
+                            ),
+
+                            if (tempFrameStyle != QrFrameStyle.none) ...[
+                              const SizedBox(height: 16),
+                              const Text('外枠の色'),
+                              const SizedBox(height: 12),
+
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 12,
+                                children: [
+                                  for (final color in [
+                                    Colors.black,
+                                    Colors.white,
+                                    Colors.blueAccent,
+                                    Colors.redAccent,
+                                    Colors.lightGreen,
+                                    Colors.brown,
+                                    Colors.purpleAccent,
+                                    Colors.amber,
+                                  ])
+                                    buildColorCircle(color, tempFrameColor, () {
+                                      setDialogState(() {
+                                        tempFrameColor = color;
+                                      });
+                                    }),
+                                ],
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
                     ),
 
@@ -368,6 +448,8 @@ class _CreateScreenState extends State<CreateScreen> {
                           tempBackgroundColor,
                           200,
                           tempLogoImage,
+                          tempFrameStyle,
+                          tempFrameColor,
                         ),
                       ],
                     ),
@@ -389,6 +471,9 @@ class _CreateScreenState extends State<CreateScreen> {
                       qrColor = tempQrColor;
                       backgroundColor = tempBackgroundColor;
                       logoImage = tempLogoImage;
+                      frameStyle = tempFrameStyle;
+
+                      frameColor = tempFrameColor;
                     });
 
                     Navigator.pop(dialogContext);
@@ -460,6 +545,8 @@ class _CreateScreenState extends State<CreateScreen> {
     Color background,
     double size,
     Uint8List? logo,
+    QrFrameStyle frame,
+    Color frameColor,
   ) {
     if (validateInput() != null) {
       return Icon(Icons.qr_code_2, size: size, color: Colors.grey);
@@ -472,6 +559,8 @@ class _CreateScreenState extends State<CreateScreen> {
       background: background,
       size: size,
       logo: logo,
+      frameStyle: frame,
+      frameColor: frameColor,
     );
   }
 
