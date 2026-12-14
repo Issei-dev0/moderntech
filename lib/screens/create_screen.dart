@@ -257,259 +257,27 @@ class _CreateScreenState extends State<CreateScreen> {
               title: const Text('カスタマイズ'),
 
               content: SizedBox(
-                width: 600,
+                width: 800,
+                height: 500,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // 左側：カスタマイズ
                     Expanded(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('QRコードの色'),
-                            const SizedBox(height: 12),
+                      child: Scrollbar(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.only(right: 16),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              buildSectionTitle(Icons.qr_code_2, 'QRコード'),
+                              const SizedBox(height: 20),
 
-                            Wrap(
-                              runSpacing: 12,
-                              children: [
-                                for (final color in [
-                                  Colors.black,
-                                  Colors.white,
-                                  Colors.blueAccent,
-                                  Colors.redAccent,
-                                  Colors.lightGreen,
-                                  Colors.brown,
-                                  Colors.purpleAccent,
-                                  Colors.amber,
-                                ])
-                                  buildColorCircle(color, tempQrColor, () {
-                                    setDialogState(() {
-                                      tempQrColor = color;
-                                    });
-                                  }),
-                              ],
-                            ),
-
-                            const SizedBox(height: 24),
-                            const Text('背景色'),
-                            const SizedBox(height: 12),
-
-                            Wrap(
-                              runSpacing: 12,
-                              children: [
-                                for (final color in [
-                                  Colors.black,
-                                  Colors.white,
-                                  Colors.grey,
-                                  Colors.lightBlue.shade100,
-                                  Colors.redAccent.shade100,
-                                  Colors.lightGreen.shade100,
-                                  Colors.brown.shade100,
-                                  Colors.purpleAccent.shade100,
-                                  Colors.amber.shade100,
-                                ])
-                                  buildColorCircle(
-                                    color,
-                                    tempBackgroundColor,
-                                    () {
-                                      setDialogState(() {
-                                        tempBackgroundColor = color;
-                                      });
-                                    },
-                                  ),
-                              ],
-                            ),
-
-                            const SizedBox(height: 24),
-                            const Text('ロゴ画像'),
-                            const SizedBox(height: 12),
-
-                            OutlinedButton.icon(
-                              onPressed: () async {
-                                //asyncは非同期処理を行う
-                                final XFile? image = await imagePicker
-                                    .pickImage(
-                                      source: ImageSource.gallery,
-                                      maxWidth: 512,
-                                      maxHeight: 512,
-                                    );
-
-                                if (image == null) {
-                                  return;
-                                }
-
-                                final bytes = await image.readAsBytes();
-
-                                if (!dialogContext.mounted) {
-                                  return;
-                                }
-
-                                setDialogState(() {
-                                  tempLogoImage = bytes;
-                                });
-                              },
-                              icon: const Icon(Icons.image_outlined),
-                              label: const Text('画像を選択'),
-                            ),
-
-                            if (tempLogoImage != null)
-                              TextButton.icon(
-                                onPressed: () {
-                                  setDialogState(() {
-                                    tempLogoImage = null;
-                                  });
-                                },
-                                icon: const Icon(
-                                  Icons.delete_outline,
-                                  color: Colors.red,
-                                ),
-                                label: const Text(
-                                  'ロゴ画像を削除',
-                                  style: TextStyle(color: Colors.red),
-                                ),
-                              ),
-
-                            const SizedBox(height: 24),
-                            const Text('外枠のデザイン'),
-                            const SizedBox(height: 12),
-
-                            DropdownButton<QrFrameStyle>(
-                              value: tempFrameStyle,
-                              isExpanded: true,
-
-                              items: const [
-                                DropdownMenuItem(
-                                  value: QrFrameStyle.none,
-                                  child: Text('なし'),
-                                ),
-                                DropdownMenuItem(
-                                  value: QrFrameStyle.simple,
-                                  child: Text('シンプル'),
-                                ),
-                                DropdownMenuItem(
-                                  value: QrFrameStyle.rounded,
-                                  child: Text('角丸'),
-                                ),
-                                DropdownMenuItem(
-                                  value: QrFrameStyle.bubble,
-                                  child: Text('吹き出し'),
-                                ),
-                              ],
-
-                              onChanged: (value) {
-                                if (value != null) {
-                                  setDialogState(() {
-                                    tempFrameStyle = value;
-                                  });
-                                }
-                              },
-                            ),
-                            const SizedBox(height: 24),
-                            const Text('装飾テキスト'),
-                            const SizedBox(height: 12),
-
-                            TextFormField(
-                              initialValue: tempLabelText,
-                              maxLength: 40,
-                              decoration: const InputDecoration(
-                                hintText: 'テキストを入力',
-                                border: OutlineInputBorder(),
-                              ),
-
-                              onChanged: (value) {
-                                setDialogState(() {
-                                  tempLabelText = value;
-                                });
-                              },
-                            ),
-
-                            const SizedBox(height: 12),
-                            const Text('表示位置'),
-                            const SizedBox(height: 12),
-
-                            const SizedBox(height: 24),
-
-                            Text('文字サイズ: ${tempTextSize.toInt()} px'),
-
-                            Slider(
-                              value: tempTextSize,
-                              min: 12,
-                              max: 32,
-                              divisions: 20,
-                              label: '${tempTextSize.toInt()} px',
-                              onChanged: (value) {
-                                setDialogState(() {
-                                  tempTextSize = value;
-                                });
-                              },
-                            ),
-
-                            const SizedBox(height: 24),
-                            const Text('フォント'),
-                            const SizedBox(height: 12),
-
-                            DropdownButton<QrFontStyle>(
-                              value: tempFontStyle,
-                              isExpanded: true,
-
-                              items: const [
-                                DropdownMenuItem(
-                                  value: QrFontStyle.gothic,
-                                  child: Text('ゴシック体'),
-                                ),
-                                DropdownMenuItem(
-                                  value: QrFontStyle.serif,
-                                  child: Text('明朝体'),
-                                ),
-
-                                DropdownMenuItem(
-                                  value: QrFontStyle.rounded,
-                                  child: Text('丸ゴシック体'),
-                                ),
-
-                                DropdownMenuItem(
-                                  value: QrFontStyle.bold,
-                                  child: Text('極太ゴシック体'),
-                                ),
-                              ],
-
-                              onChanged: (value) {
-                                if (value != null) {
-                                  setDialogState(() {
-                                    tempFontStyle = value;
-                                  });
-                                }
-                              },
-                            ),
-
-                            SegmentedButton<QrTextPosition>(
-                              segments: const [
-                                ButtonSegment(
-                                  value: QrTextPosition.top,
-                                  label: Text('上部'),
-                                ),
-                                ButtonSegment(
-                                  value: QrTextPosition.bottom,
-                                  label: Text('下部'),
-                                ),
-                              ],
-                              selected: {tempTextPosition},
-                              onSelectionChanged: (value) {
-                                setDialogState(() {
-                                  tempTextPosition = value.first;
-                                });
-                              },
-                            ),
-
-                            if (tempFrameStyle != QrFrameStyle.none) ...[
-                              const SizedBox(height: 16),
-                              const Text('外枠の色'),
+                              const Text('QRコードの色'),
                               const SizedBox(height: 12),
 
                               Wrap(
-                                spacing: 8,
                                 runSpacing: 12,
                                 children: [
                                   for (final color in [
@@ -522,15 +290,270 @@ class _CreateScreenState extends State<CreateScreen> {
                                     Colors.purpleAccent,
                                     Colors.amber,
                                   ])
-                                    buildColorCircle(color, tempFrameColor, () {
+                                    buildColorCircle(color, tempQrColor, () {
                                       setDialogState(() {
-                                        tempFrameColor = color;
+                                        tempQrColor = color;
                                       });
                                     }),
                                 ],
                               ),
+
+                              const SizedBox(height: 24),
+                              const Text('背景色'),
+                              const SizedBox(height: 12),
+
+                              Wrap(
+                                runSpacing: 12,
+                                children: [
+                                  for (final color in [
+                                    Colors.black,
+                                    Colors.white,
+                                    Colors.grey,
+                                    Colors.lightBlue.shade100,
+                                    Colors.redAccent.shade100,
+                                    Colors.lightGreen.shade100,
+                                    Colors.brown.shade100,
+                                    Colors.purpleAccent.shade100,
+                                    Colors.amber.shade100,
+                                  ])
+                                    buildColorCircle(
+                                      color,
+                                      tempBackgroundColor,
+                                      () {
+                                        setDialogState(() {
+                                          tempBackgroundColor = color;
+                                        });
+                                      },
+                                    ),
+                                ],
+                              ),
+
+                              const SizedBox(height: 24),
+                              const Divider(),
+                              const SizedBox(height: 12),
+
+                              buildSectionTitle(Icons.image_outlined, 'ロゴ画像'),
+                              const SizedBox(height: 12),
+
+                              OutlinedButton.icon(
+                                onPressed: () async {
+                                  //asyncは非同期処理を行う
+                                  final XFile? image = await imagePicker
+                                      .pickImage(
+                                        source: ImageSource.gallery,
+                                        maxWidth: 512,
+                                        maxHeight: 512,
+                                      );
+
+                                  if (image == null) {
+                                    return;
+                                  }
+
+                                  final bytes = await image.readAsBytes();
+
+                                  if (!dialogContext.mounted) {
+                                    return;
+                                  }
+
+                                  setDialogState(() {
+                                    tempLogoImage = bytes;
+                                  });
+                                },
+                                icon: const Icon(Icons.image_outlined),
+                                label: const Text('画像を選択'),
+                              ),
+
+                              if (tempLogoImage != null)
+                                TextButton.icon(
+                                  onPressed: () {
+                                    setDialogState(() {
+                                      tempLogoImage = null;
+                                    });
+                                  },
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    color: Colors.red,
+                                  ),
+                                  label: const Text(
+                                    'ロゴ画像を削除',
+                                    style: TextStyle(color: Colors.red),
+                                  ),
+                                ),
+
+                              const SizedBox(height: 24),
+                              const Divider(),
+                              const SizedBox(height: 12),
+
+                              buildSectionTitle(Icons.crop_square, '外枠'),
+                              const SizedBox(height: 16),
+                              const Text('デザイン'),
+                              const SizedBox(height: 12),
+
+                              DropdownButton<QrFrameStyle>(
+                                value: tempFrameStyle,
+                                isExpanded: true,
+
+                                items: const [
+                                  DropdownMenuItem(
+                                    value: QrFrameStyle.none,
+                                    child: Text('なし'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: QrFrameStyle.simple,
+                                    child: Text('シンプル'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: QrFrameStyle.rounded,
+                                    child: Text('角丸'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: QrFrameStyle.bubble,
+                                    child: Text('吹き出し'),
+                                  ),
+                                ],
+
+                                onChanged: (value) {
+                                  if (value != null) {
+                                    setDialogState(() {
+                                      tempFrameStyle = value;
+                                    });
+                                  }
+                                },
+                              ),
+
+                              if (tempFrameStyle != QrFrameStyle.none) ...[
+                                const SizedBox(height: 16),
+                                const Text('外枠の色'),
+                                const SizedBox(height: 12),
+
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 12,
+                                  children: [
+                                    for (final color in [
+                                      Colors.black,
+                                      Colors.white,
+                                      Colors.blueAccent,
+                                      Colors.redAccent,
+                                      Colors.lightGreen,
+                                      Colors.brown,
+                                      Colors.purpleAccent,
+                                      Colors.amber,
+                                    ])
+                                      buildColorCircle(
+                                        color,
+                                        tempFrameColor,
+                                        () {
+                                          setDialogState(() {
+                                            tempFrameColor = color;
+                                          });
+                                        },
+                                      ),
+                                  ],
+                                ),
+                              ],
+
+                              const SizedBox(height: 24),
+                              const Divider(),
+                              const SizedBox(height: 12),
+
+                              buildSectionTitle(Icons.text_fields, '装飾テキスト'),
+                              const SizedBox(height: 12),
+
+                              TextFormField(
+                                initialValue: tempLabelText,
+                                maxLength: 40,
+                                decoration: const InputDecoration(
+                                  hintText: 'テキストを入力',
+                                  border: OutlineInputBorder(),
+                                ),
+
+                                onChanged: (value) {
+                                  setDialogState(() {
+                                    tempLabelText = value;
+                                  });
+                                },
+                              ),
+
+                              const SizedBox(height: 12),
+                              const Text('表示位置'),
+                              const SizedBox(height: 12),
+
+                              SegmentedButton<QrTextPosition>(
+                                segments: const [
+                                  ButtonSegment(
+                                    value: QrTextPosition.top,
+                                    label: Text('上部'),
+                                  ),
+                                  ButtonSegment(
+                                    value: QrTextPosition.bottom,
+                                    label: Text('下部'),
+                                  ),
+                                ],
+                                selected: {tempTextPosition},
+                                onSelectionChanged: (value) {
+                                  setDialogState(() {
+                                    tempTextPosition = value.first;
+                                  });
+                                },
+                              ),
+
+                              const SizedBox(height: 24),
+
+                              Text('文字サイズ: ${tempTextSize.toInt()} px'),
+
+                              Slider(
+                                value: tempTextSize,
+                                min: 12,
+                                max: 32,
+                                divisions: 20,
+                                label: '${tempTextSize.toInt()} px',
+                                onChanged: (value) {
+                                  setDialogState(() {
+                                    tempTextSize = value;
+                                  });
+                                },
+                              ),
+
+                              const SizedBox(height: 24),
+                              const Text('フォント'),
+                              const SizedBox(height: 12),
+
+                              DropdownButton<QrFontStyle>(
+                                value: tempFontStyle,
+                                isExpanded: true,
+
+                                items: const [
+                                  DropdownMenuItem(
+                                    value: QrFontStyle.gothic,
+                                    child: Text('ゴシック体'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: QrFontStyle.serif,
+                                    child: Text('明朝体'),
+                                  ),
+
+                                  DropdownMenuItem(
+                                    value: QrFontStyle.rounded,
+                                    child: Text('丸ゴシック体'),
+                                  ),
+
+                                  DropdownMenuItem(
+                                    value: QrFontStyle.bold,
+                                    child: Text('極太ゴシック体'),
+                                  ),
+                                ],
+
+                                onChanged: (value) {
+                                  if (value != null) {
+                                    setDialogState(() {
+                                      tempFontStyle = value;
+                                    });
+                                  }
+                                },
+                              ),
                             ],
-                          ],
+                          ),
                         ),
                       ),
                     ),
@@ -538,32 +561,46 @@ class _CreateScreenState extends State<CreateScreen> {
                     const SizedBox(width: 24),
 
                     SizedBox(
-                      width: 250,
+                      width: 300,
                       // 右側：リアルタイムプレビュー
                       child: Column(
-                        mainAxisSize: MainAxisSize.min,
                         children: [
                           const Text(
                             'プレビュー',
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 18,
                               fontWeight: FontWeight.bold,
+                            ),
+                          ),
+
+                          const SizedBox(height: 24),
+
+                          Expanded(
+                            child: Center(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: buildQrCode(
+                                  tempQrColor,
+                                  tempBackgroundColor,
+                                  240,
+                                  tempLogoImage,
+                                  tempFrameStyle,
+                                  tempFrameColor,
+                                  tempLabelText,
+                                  tempTextPosition,
+                                  tempTextSize,
+                                  tempFontStyle,
+                                ),
+                              ),
                             ),
                           ),
 
                           const SizedBox(height: 16),
 
-                          buildQrCode(
-                            tempQrColor,
-                            tempBackgroundColor,
-                            200,
-                            tempLogoImage,
-                            tempFrameStyle,
-                            tempFrameColor,
-                            tempLabelText,
-                            tempTextPosition,
-                            tempTextSize,
-                            tempFontStyle,
+                          const Text(
+                            '変更内容はリアルタイムで反映されます',
+                            style: TextStyle(fontSize: 12, color: Colors.grey),
+                            textAlign: TextAlign.center,
                           ),
                         ],
                       ),
@@ -629,6 +666,19 @@ class _CreateScreenState extends State<CreateScreen> {
 
     return null;
   } //バリデーション
+
+  Widget buildSectionTitle(IconData icon, String title) {
+    return Row(
+      children: [
+        Icon(icon, size: 20, color: Colors.blue),
+        const SizedBox(width: 8),
+        Text(
+          title,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+      ],
+    );
+  }
 
   Widget buildColorCircle(
     Color color,
