@@ -5,6 +5,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 enum QrFrameStyle { none, simple, rounded, label, bubble }
 
+enum QrTextPosition { top, bottom }
+
 class DecoratedQrCode extends StatelessWidget {
   final String data;
   final Color foreground;
@@ -13,6 +15,8 @@ class DecoratedQrCode extends StatelessWidget {
   final Uint8List? logo;
   final QrFrameStyle frameStyle;
   final Color frameColor;
+  final String labelText;
+  final QrTextPosition textPosition;
 
   const DecoratedQrCode({
     super.key,
@@ -23,6 +27,8 @@ class DecoratedQrCode extends StatelessWidget {
     this.logo,
     this.frameStyle = QrFrameStyle.none,
     this.frameColor = Colors.black,
+    this.labelText = '',
+    this.textPosition = QrTextPosition.bottom,
   });
 
   Widget buildQrImage() {
@@ -53,8 +59,7 @@ class DecoratedQrCode extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget buildFramedQrCode() {
     final qr = buildQrImage();
 
     switch (frameStyle) {
@@ -120,6 +125,48 @@ class DecoratedQrCode extends StatelessWidget {
           ),
         );
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final framedQr = buildFramedQrCode();
+
+    if (labelText.trim().isEmpty) {
+      return framedQr;
+    }
+
+    final label = SizedBox(
+      width: size,
+      child: Text(
+        labelText,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+          color: foreground,
+        ),
+      ),
+    );
+
+    return Container(
+      color: background,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (textPosition == QrTextPosition.top) ...{
+            label,
+            const SizedBox(height: 12),
+          },
+
+          framedQr,
+
+          if (textPosition == QrTextPosition.bottom) ...[
+            const SizedBox(height: 12),
+            label,
+          ],
+        ],
+      ),
+    );
   }
 }
 

@@ -34,6 +34,9 @@ class _CreateScreenState extends State<CreateScreen> {
 
   QrFrameStyle frameStyle = QrFrameStyle.none;
 
+  String labelText = '';
+  QrTextPosition textPosition = QrTextPosition.bottom;
+
   @override
   void dispose() {
     controller.dispose();
@@ -168,6 +171,8 @@ class _CreateScreenState extends State<CreateScreen> {
                                       logoImage,
                                       frameStyle,
                                       frameColor,
+                                      labelText,
+                                      textPosition,
                                     ),
                                   ),
                                 ),
@@ -231,6 +236,9 @@ class _CreateScreenState extends State<CreateScreen> {
     Uint8List? tempLogoImage = logoImage;
 
     QrFrameStyle tempFrameStyle = frameStyle;
+
+    String tempLabelText = labelText;
+    QrTextPosition tempTextPosition = textPosition;
 
     showDialog<void>(
       context: context,
@@ -394,6 +402,47 @@ class _CreateScreenState extends State<CreateScreen> {
                                 }
                               },
                             ),
+                            const SizedBox(height: 24),
+                            const Text('装飾テキスト'),
+                            const SizedBox(height: 12),
+
+                            TextFormField(
+                              initialValue: tempLabelText,
+                              maxLength: 40,
+                              decoration: const InputDecoration(
+                                hintText: 'テキストを入力',
+                                border: OutlineInputBorder(),
+                              ),
+
+                              onChanged: (value) {
+                                setDialogState(() {
+                                  tempLabelText = value;
+                                });
+                              },
+                            ),
+
+                            const SizedBox(height: 12),
+                            const Text('表示位置'),
+                            const SizedBox(height: 12),
+
+                            SegmentedButton<QrTextPosition>(
+                              segments: const [
+                                ButtonSegment(
+                                  value: QrTextPosition.top,
+                                  label: Text('上部'),
+                                ),
+                                ButtonSegment(
+                                  value: QrTextPosition.bottom,
+                                  label: Text('下部'),
+                                ),
+                              ],
+                              selected: {tempTextPosition},
+                              onSelectionChanged: (value) {
+                                setDialogState(() {
+                                  tempTextPosition = value.first;
+                                });
+                              },
+                            ),
 
                             if (tempFrameStyle != QrFrameStyle.none) ...[
                               const SizedBox(height: 16),
@@ -450,6 +499,8 @@ class _CreateScreenState extends State<CreateScreen> {
                           tempLogoImage,
                           tempFrameStyle,
                           tempFrameColor,
+                          labelText,
+                          textPosition,
                         ),
                       ],
                     ),
@@ -474,6 +525,9 @@ class _CreateScreenState extends State<CreateScreen> {
                       frameStyle = tempFrameStyle;
 
                       frameColor = tempFrameColor;
+
+                      labelText = tempLabelText;
+                      textPosition = tempTextPosition;
                     });
 
                     Navigator.pop(dialogContext);
@@ -547,6 +601,8 @@ class _CreateScreenState extends State<CreateScreen> {
     Uint8List? logo,
     QrFrameStyle frame,
     Color frameColor,
+    String labelTxt,
+    QrTextPosition textPosition,
   ) {
     if (validateInput() != null) {
       return Icon(Icons.qr_code_2, size: size, color: Colors.grey);
@@ -561,6 +617,8 @@ class _CreateScreenState extends State<CreateScreen> {
       logo: logo,
       frameStyle: frame,
       frameColor: frameColor,
+      labelText: labelText,
+      textPosition: textPosition,
     );
   }
 
