@@ -2,10 +2,13 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 enum QrFrameStyle { none, simple, rounded, bubble }
 
 enum QrTextPosition { top, bottom }
+
+enum QrFontStyle { gothic, serif, rounded, bold }
 
 class DecoratedQrCode extends StatelessWidget {
   final String data;
@@ -17,6 +20,8 @@ class DecoratedQrCode extends StatelessWidget {
   final Color frameColor;
   final String labelText;
   final QrTextPosition textPosition;
+  final double textSize;
+  final QrFontStyle fontStyle;
 
   const DecoratedQrCode({
     super.key,
@@ -29,6 +34,8 @@ class DecoratedQrCode extends StatelessWidget {
     this.frameColor = Colors.black,
     this.labelText = '',
     this.textPosition = QrTextPosition.bottom,
+    this.textSize = 18.0,
+    this.fontStyle = QrFontStyle.gothic,
   });
 
   Widget buildQrImage() {
@@ -59,6 +66,24 @@ class DecoratedQrCode extends StatelessWidget {
     );
   }
 
+  TextStyle buildLabelStyle() {
+    final baseStyle = TextStyle(fontSize: textSize, color: foreground);
+
+    switch (fontStyle) {
+      case QrFontStyle.gothic:
+        return GoogleFonts.notoSansJp(textStyle: baseStyle);
+
+      case QrFontStyle.serif:
+        return GoogleFonts.notoSerifJp(textStyle: baseStyle);
+
+      case QrFontStyle.rounded:
+        return GoogleFonts.mPlusRounded1c(textStyle: baseStyle);
+
+      case QrFontStyle.bold:
+        return GoogleFonts.delaGothicOne(textStyle: baseStyle);
+    }
+  }
+
   Widget buildQrContent() {
     final qr = buildQrImage();
 
@@ -71,11 +96,7 @@ class DecoratedQrCode extends StatelessWidget {
       child: Text(
         labelText,
         textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-          color: foreground,
-        ),
+        style: buildLabelStyle(),
       ),
     );
 

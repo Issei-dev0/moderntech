@@ -37,6 +37,9 @@ class _CreateScreenState extends State<CreateScreen> {
   String labelText = '';
   QrTextPosition textPosition = QrTextPosition.bottom;
 
+  double textSize = 18.0;
+  QrFontStyle fontStyle = QrFontStyle.gothic;
+
   @override
   void dispose() {
     controller.dispose();
@@ -173,6 +176,8 @@ class _CreateScreenState extends State<CreateScreen> {
                                       frameColor,
                                       labelText,
                                       textPosition,
+                                      textSize,
+                                      fontStyle,
                                     ),
                                   ),
                                 ),
@@ -239,6 +244,9 @@ class _CreateScreenState extends State<CreateScreen> {
 
     String tempLabelText = labelText;
     QrTextPosition tempTextPosition = textPosition;
+
+    double tempTextSize = textSize;
+    QrFontStyle tempFontStyle = fontStyle;
 
     showDialog<void>(
       context: context,
@@ -421,6 +429,61 @@ class _CreateScreenState extends State<CreateScreen> {
                             const Text('表示位置'),
                             const SizedBox(height: 12),
 
+                            const SizedBox(height: 24),
+
+                            Text('文字サイズ: ${tempTextSize.toInt()} px'),
+
+                            Slider(
+                              value: tempTextSize,
+                              min: 12,
+                              max: 32,
+                              divisions: 20,
+                              label: '${tempTextSize.toInt()} px',
+                              onChanged: (value) {
+                                setDialogState(() {
+                                  tempTextSize = value;
+                                });
+                              },
+                            ),
+
+                            const SizedBox(height: 24),
+                            const Text('フォント'),
+                            const SizedBox(height: 12),
+
+                            DropdownButton<QrFontStyle>(
+                              value: tempFontStyle,
+                              isExpanded: true,
+
+                              items: const [
+                                DropdownMenuItem(
+                                  value: QrFontStyle.gothic,
+                                  child: Text('ゴシック体'),
+                                ),
+                                DropdownMenuItem(
+                                  value: QrFontStyle.serif,
+                                  child: Text('明朝体'),
+                                ),
+
+                                DropdownMenuItem(
+                                  value: QrFontStyle.rounded,
+                                  child: Text('丸ゴシック体'),
+                                ),
+
+                                DropdownMenuItem(
+                                  value: QrFontStyle.bold,
+                                  child: Text('極太ゴシック体'),
+                                ),
+                              ],
+
+                              onChanged: (value) {
+                                if (value != null) {
+                                  setDialogState(() {
+                                    tempFontStyle = value;
+                                  });
+                                }
+                              },
+                            ),
+
                             SegmentedButton<QrTextPosition>(
                               segments: const [
                                 ButtonSegment(
@@ -499,6 +562,8 @@ class _CreateScreenState extends State<CreateScreen> {
                             tempFrameColor,
                             tempLabelText,
                             tempTextPosition,
+                            tempTextSize,
+                            tempFontStyle,
                           ),
                         ],
                       ),
@@ -527,6 +592,8 @@ class _CreateScreenState extends State<CreateScreen> {
 
                       labelText = tempLabelText;
                       textPosition = tempTextPosition;
+                      textSize = tempTextSize;
+                      fontStyle = tempFontStyle;
                     });
 
                     Navigator.pop(dialogContext);
@@ -602,6 +669,8 @@ class _CreateScreenState extends State<CreateScreen> {
     Color frameColor,
     String labelText,
     QrTextPosition textPosition,
+    double textSize,
+    QrFontStyle fontStyle,
   ) {
     if (validateInput() != null) {
       return Icon(Icons.qr_code_2, size: size, color: Colors.grey);
@@ -618,6 +687,8 @@ class _CreateScreenState extends State<CreateScreen> {
       frameColor: frameColor,
       labelText: labelText,
       textPosition: textPosition,
+      textSize: textSize,
+      fontStyle: fontStyle,
     );
   }
 
