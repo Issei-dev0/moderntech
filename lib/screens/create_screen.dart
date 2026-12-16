@@ -13,6 +13,9 @@ import '../widgets/decorated_qr_code.dart';
 
 import 'package:google_fonts/google_fonts.dart';
 
+import '../models/qr_history.dart';
+import '../repositories/qr_history_repository.dart';
+
 class CreateScreen extends StatefulWidget {
   const CreateScreen({super.key});
 
@@ -41,6 +44,8 @@ class _CreateScreenState extends State<CreateScreen> {
 
   double textSize = 18.0;
   QrFontStyle fontStyle = QrFontStyle.gothic;
+
+  final QrHistoryRepository repository = QrHistoryRepository();
 
   @override
   void dispose() {
@@ -211,7 +216,9 @@ class _CreateScreenState extends State<CreateScreen> {
                             const SizedBox(height: 12),
 
                             OutlinedButton.icon(
-                              onPressed: () {},
+                              onPressed: errorMessage == null
+                                  ? showSaveHistoryDialog
+                                  : null,
                               icon: const Icon(Icons.save_outlined),
                               label: const Text('履歴に保存'),
                             ),
@@ -235,6 +242,118 @@ class _CreateScreenState extends State<CreateScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> showSaveHistoryDialog() async {
+    if (validateInput() != null) {
+      return;
+    }
+
+    String historyTitle = '';
+
+    final title = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('履歴に保存'),
+
+              content: SizedBox(
+                width: 400,
+                child: TextField(
+                  autofocus: true,
+                  maxLength: 50,
+
+                  decoration: const InputDecoration(
+                    labelText: '履歴名',
+                    hintText: '履歴名を入力してください',
+                    border: OutlineInputBorder(),
+                  ),
+
+                  onChanged: (value) {
+                    setDialogState(() {
+                      historyTitle = value;
+                    });
+                  },
+                ),
+              ),
+
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                  },
+                  child: const Text('キャンセル'),
+                ),
+
+                FilledButton(
+                  onPressed: historyTitle.trim().isEmpty
+                      ? null
+                      : () {
+                          Navigator.pop(dialogContext, historyTitle.trim());
+                        },
+                  child: const Text('保存'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> saveHistory(String title) async {
+    if (validateInput() != null) {
+      return;
+    }
+
+    try {
+      final now = DateTime.now();
+
+      final history = QrHistory(
+        title: title,
+        inputType: inputType,
+
+        content: inputType == 'URL' ? controller.text.trim() : controller.text,
+
+        qrColor: qrColor,
+        backgroundColor: backgroundColor,
+        logoImage: logoImage,
+
+        frameStyle: frameStyle,
+        frameColor: frameColor,
+
+        labelText: labelText,
+        textPosition: textPosition,
+        textSize: textSize,
+        fontStyle: fontStyle,
+
+        createdAt: now,
+        updatedAt: now,
+      );
+
+      final id = await repository.insert(history);
+
+      debugPrint('履歴保存成功: ID=$id');
+
+      if (!mounted) {
+        return;
+      }
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('履歴に保存しました')));
+    } catch (e, stackTrace) {
+      debugPrint('履歴保存エラー: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (!mounted) {
+        return;
+      }
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('履歴の保存に失敗しました')));
+    }
   }
 
   void showCustomizeDialog() {
