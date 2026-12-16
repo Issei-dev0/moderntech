@@ -4,10 +4,16 @@ import 'package:flutter_application/screens/main_screen.dart';
 import 'package:sqflite_common/sqflite.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
-void main() {
+import 'database/database_helper.dart';
+
+void main() async {
   WidgetsFlutterBinding.ensureInitialized(); //run appより先にflutterの初期化
 
   databaseFactory = databaseFactoryFfiWeb; //SQLiteのweb対応版
+
+  final db = await DatabaseHelper.instance.database;
+
+  debugPrint('データベース接続成功: ${db.path}');
   runApp(const MyApp());
 }
 
