@@ -11,6 +11,8 @@ import 'package:file_saver/file_saver.dart';
 
 import '../widgets/decorated_qr_code.dart';
 
+import 'package:google_fonts/google_fonts.dart';
+
 class CreateScreen extends StatefulWidget {
   const CreateScreen({super.key});
 
@@ -46,6 +48,7 @@ class _CreateScreenState extends State<CreateScreen> {
     super.dispose();
   } //画面のstateが破棄されたらコントローラーが使用していたリソースの開放
 
+  @override
   Widget build(BuildContext context) {
     final errorMessage = validateInput();
     return Center(
@@ -187,7 +190,7 @@ class _CreateScreenState extends State<CreateScreen> {
                             SizedBox(height: 12),
 
                             Text(
-                              '1024 x 1024 px',
+                              '横幅1024px (高さ自動調整)',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 14,
@@ -748,8 +751,21 @@ class _CreateScreenState extends State<CreateScreen> {
     }
 
     try {
-      final boundary =
-          qrKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+      await GoogleFonts.pendingFonts();
+
+      await WidgetsBinding.instance.endOfFrame;
+
+      if (!mounted) {
+        return;
+      }
+
+      final renderObject = qrKey.currentContext?.findRenderObject();
+
+      if (renderObject is! RenderRepaintBoundary) {
+        throw StateError('保存対象が見つかりません');
+      }
+
+      final boundary = renderObject;
 
       final pixelRatio = 1024 / boundary.size.width; //1024ピクセルに拡大
 
@@ -762,7 +778,7 @@ class _CreateScreenState extends State<CreateScreen> {
       image.dispose();
 
       if (byteData == null) {
-        return;
+        throw StateError('PNGへの変換に失敗しました');
       }
 
       final pngBytes = byteData.buffer.asUint8List(
